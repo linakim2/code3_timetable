@@ -785,8 +785,16 @@ function showLoading(on){
 //      Pass 2: 같은 과목 & 선생님 무관 & 안 겹침  → 그 열에 추가
 //      Pass 3: 위 모두 실패                       → 새 열 추가 (빈 열 재활용 없음)
 // ═══════════════════════════════
-function computeLanes(dayCourses){
-  const sorted=[...dayCourses].sort((a,b)=>toMins(a.start)-toMins(b.start));
+function computeLanes(dayCourses,kr){
+  // 요일별 시간(요일시간)이 있으면 그 시간 기준으로 겹침 판단 (렌더링과 동일 기준)
+  const effT=(c,k)=>{
+    if(c._isReplace||!kr) return c[k];
+    const dt=c.dayTimes&&c.dayTimes[kr];
+    return (dt&&dt[k])||c[k];
+  };
+  const effS=c=>toMins(effT(c,'start'));
+  const overlaps=(a,b)=>effS(a)<toMins(effT(b,'end'))&&toMins(effT(a,'end'))>effS(b);
+  const sorted=[...dayCourses].sort((a,b)=>effS(a)-effS(b));
   const SUBJ_ORDER={국어:0,수학:1,과탐:2,사탐:3,기타:4};
 
   // ── 1단계: (과목+강의실) 그룹, 강의실 없으면 (과목+선생님) 그룹 ──
@@ -832,7 +840,7 @@ function computeLanes(dayCourses){
         for(const x of gl) for(const y of tl) if(overlaps(x,y)){ ok=false; break; }
         if(ok){ tgt=gl; break; }
       }
-      if(tgt){ tgt.push(...tl); tgt.sort((a,b)=>toMins(a.start)-toMins(b.start)); }
+      if(tgt){ tgt.push(...tl); tgt.sort((a,b)=>effS(a)-effS(b)); }
       else glanes.push([...tl]);
     }
     glanes.forEach(gl=>lanes.push({subject:gl[0].subject,room:g.room,courses:gl}));
@@ -859,7 +867,7 @@ function computeLanes(dayCourses){
     }
     if(target){
       target.courses.push(...lane.courses);
-      target.courses.sort((a,b)=>toMins(a.start)-toMins(b.start));
+      target.courses.sort((a,b)=>effS(a)-effS(b));
     } else {
       merged.push(lane);
     }
@@ -869,7 +877,7 @@ function computeLanes(dayCourses){
   // ── 3단계: 과목순 → 첫 시작시간순 정렬 ──
   lanes.sort((a,b)=>
     (SUBJ_ORDER[a.subject]??9)-(SUBJ_ORDER[b.subject]??9)
-    || toMins(a.courses[0].start)-toMins(b.courses[0].start));
+    || effS(a.courses[0])-effS(b.courses[0]));
   return lanes.map(l=>l.courses);
 }
 
@@ -1035,7 +1043,7 @@ function render(){
       if(!activeTypes.has('전체')&&!activeTypes.has(c.type)) return false;
       return true;
     });
-    const lanes=computeLanes([...dayCourses,...replaceCourses,...sameDayCourses]);
+    const lanes=computeLanes([...dayCourses,...replaceCourses,...sameDayCourses],kr);
     const bySubj={};
     lanes.forEach(lane=>{
       const s=lane[0]?.subject||'기타';
