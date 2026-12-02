@@ -131,8 +131,14 @@ main{padding:16px 24px}
 .ev.drag-over{outline:2px dashed var(--blue-m);outline-offset:2px}
 .dc.drop-target{background:rgba(55,138,221,.1) !important;outline:2px dashed var(--blue-m)}
 .ev{cursor:grab}
-.ev-type-clinic{background:#E8E8E8 !important;color:#555 !important;border-left:none !important;position:relative;overflow:hidden}
-.ev-type-clinic::before{content:'';position:absolute;top:0;left:0;width:4px;height:40%;border-radius:8px 0 4px 0;opacity:.8;background:var(--clinic-accent,#888)}
+/* 클리닉: 과목 색상의 옅은 배경 + 과목 진한색 포인트 바 */
+.ev-type-clinic{background:var(--clinic-bg,#F2F2F2) !important;color:var(--clinic-fg,#555) !important;border-left:none !important;position:relative;overflow:hidden;box-shadow:inset 0 0 0 1px var(--clinic-bd,rgba(0,0,0,.06)),0 1px 3px rgba(0,0,0,.06)}
+.ev-type-clinic::before{content:'';position:absolute;top:0;left:0;width:4px;height:40%;border-radius:8px 0 4px 0;opacity:.85;background:var(--clinic-accent,#888)}
+.ev-type-clinic.ev-국어{--clinic-bg:#FDF1F2;--clinic-fg:#8B1A2B;--clinic-bd:#F5D3D8;--clinic-accent:#D9566B}
+.ev-type-clinic.ev-수학{--clinic-bg:#EFF6FD;--clinic-fg:#1A4F7A;--clinic-bd:#CFE2F6;--clinic-accent:#378ADD}
+.ev-type-clinic.ev-과탐{--clinic-bg:#F3EFFD;--clinic-fg:#3D2080;--clinic-bd:#DDD3F7;--clinic-accent:#7F5FD9}
+.ev-type-clinic.ev-사탐{--clinic-bg:#FFF9EA;--clinic-fg:#7A4F00;--clinic-bd:#F6E3B5;--clinic-accent:#BA7517}
+.ev-type-clinic.ev-기타{--clinic-bg:#FFF5EA;--clinic-fg:#7A3F00;--clinic-bd:#F6DDBE;--clinic-accent:#D98A2B}
 .ev-type-event{background:#C8F0E0 !important;color:#085041 !important;border-left:none !important}
 .ev.faded{opacity:.25}
 .ev-국어{background:#FADADD;color:#8B1A2B}
@@ -151,7 +157,9 @@ main{padding:16px 24px}
 .badge-기타{background:rgba(100,100,100,.12)}
 .ev-teacher{font-size:10px;opacity:.85;word-break:break-word;overflow-wrap:break-word;font-weight:500;line-height:1.3}
 .ev-time{font-size:8px;opacity:.58;white-space:nowrap}
-.ev-compact-tr{font-size:9.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.ev-compact-tr{display:flex;align-items:baseline;gap:4px;min-width:0;white-space:nowrap;overflow:hidden}
+.ev-compact-tr .ev-teacher{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0;word-break:normal}
+.ev-compact-tr .ev-room{margin-top:0;align-self:auto;margin-left:auto;flex-shrink:0;white-space:nowrap}
 .ev-room{font-size:10px;font-weight:700;color:#111;word-break:break-word;margin-top:auto;align-self:flex-end;line-height:1.3}
 /* 휴강 */
 .ev.ev-closed{opacity:.3;filter:grayscale(1);pointer-events:auto}
@@ -1325,8 +1333,9 @@ function render(){
           // 높이에 따라 내용 축약
           if(spanRows<=2){
             // 짧은 블록(1시간 이하): 시간·유형 + 선생님·강의실 한 줄
+            // 선생님·강의실은 긴 블록과 같은 스타일(ev-teacher / ev-room)로 표시
             const tr=[c.teacher,c.room].filter(Boolean).join(' \u00b7 ');
-            const trHtml=tr?`<span class="ev-compact-tr" title="${tr}">${tr}</span>`:'';
+            const trHtml=tr?`<div class="ev-compact-tr" title="${tr}">${c.teacher?`<span class="ev-teacher">${c.teacher}</span>`:''}${c.room?`<span class="ev-room">${c.room}</span>`:''}</div>`:'';
             if(spanRows===1){
               ev.style.padding='2px 5px';
               ev.innerHTML=`
