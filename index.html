@@ -151,6 +151,7 @@ main{padding:16px 24px}
 .badge-기타{background:rgba(100,100,100,.12)}
 .ev-teacher{font-size:10px;opacity:.85;word-break:break-word;overflow-wrap:break-word;font-weight:500;line-height:1.3}
 .ev-time{font-size:8px;opacity:.58;white-space:nowrap}
+.ev-compact-tr{font-size:9.5px;font-weight:700;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
 .ev-room{font-size:10px;font-weight:700;color:#111;word-break:break-word;margin-top:auto;align-self:flex-end;line-height:1.3}
 /* 휴강 */
 .ev.ev-closed{opacity:.3;filter:grayscale(1);pointer-events:auto}
@@ -1315,12 +1316,26 @@ function render(){
 
           // 높이에 따라 내용 축약
           if(spanRows<=2){
-            ev.innerHTML=`
-              <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:2px">
-                <span class="ev-time" style="font-size:8px;font-weight:600;opacity:.85;white-space:nowrap">${displayStart}\u2013${displayEnd}</span>
-                <span class="ev-badge badge-${c.type}" style="font-size:7px;flex-shrink:0">${c.type}</span>
-              </div>
-            `;
+            // 짧은 블록(1시간 이하): 시간·유형 + 선생님·강의실 한 줄
+            const tr=[c.teacher,c.room].filter(Boolean).join(' \u00b7 ');
+            const trHtml=tr?`<span class="ev-compact-tr" title="${tr}">${tr}</span>`:'';
+            if(spanRows===1){
+              ev.style.padding='2px 5px';
+              ev.innerHTML=`
+                <div style="display:flex;align-items:center;width:100%;gap:3px;min-width:0">
+                  <span class="ev-time" style="font-size:8px;font-weight:600;opacity:.85;white-space:nowrap;flex-shrink:0">${displayStart}</span>
+                  ${trHtml||`<span class="ev-badge badge-${c.type}" style="font-size:7px;flex-shrink:0;margin-left:auto">${c.type}</span>`}
+                </div>
+              `;
+            } else {
+              ev.innerHTML=`
+                <div style="display:flex;align-items:center;justify-content:space-between;width:100%;gap:2px">
+                  <span class="ev-time" style="font-size:8px;font-weight:600;opacity:.85;white-space:nowrap">${displayStart}\u2013${displayEnd}</span>
+                  <span class="ev-badge badge-${c.type}" style="font-size:7px;flex-shrink:0">${c.type}</span>
+                </div>
+                ${trHtml}
+              `;
+            }
           } else if(spanRows<=4){
             ev.innerHTML=`
               <span class="ev-time" style="font-size:9px;font-weight:600;opacity:.85">${displayStart}\u2013${displayEnd}</span>
